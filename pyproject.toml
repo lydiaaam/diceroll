@@ -1,0 +1,14 @@
+[build-system]
+requires = ["setuptools>=42", "wheel"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "diceroll"
+version = "0.1.0"
+description = "Simulate complex dice mechanics for tabletop games."
+requires-python = ">=3.7"
+license = {text = "MIT"}
+authors = []
+
+[tool.setuptools.packages.find]
+where = ["."]
