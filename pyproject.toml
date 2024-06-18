@@ -1,14 +1,12 @@
 [build-system]
 requires = ["setuptools", "wheel"]
-build-backend = "setuptools.build_meta"
 
 [project]
 name = "diceroll"
 description = "A small Python library to simulate complex dice mechanics for tabletop games."
 version = "0.1.0"
-requires-python = ">=3.7"
 
 [project.optional-dependencies]
 test = [
-    "pytest >=7.0.0"
+    "pytest"
 ]
