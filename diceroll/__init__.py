@@ -1,3 +1,4 @@
 from .dice import *
 from .probability import *
-from .parser import parse_dice_notation
+from .parser import *
+from .utils import clamp, flatten
