@@ -1,3 +1,6 @@
-from .dice import Dice, CustomDice
-from .roller import DiceRoller
-from .utils import Modifier
+from .dice import *
+from .roller import *
+from .parser import *
+from .probability import *
+from .utils import *
+from .statistics import *
