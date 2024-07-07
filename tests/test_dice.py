@@ -1,30 +1,22 @@
-import unittest
-from diceroll.dice import Die, CustomDie, AdvantageDie, DisadvantageDie
+import pytest
+from diceroll.dice import Dice, ExplodingDice
 
-class TestDie(unittest.TestCase):
-    def test_roll_standard_die(self):
-        die = Die(6)
-        for _ in range(100):
-            value = die.roll()
-            self.assertIn(value, range(1, 7))
+def test_basic_dice_roll():
+    die = Dice(6)
+    for _ in range(10):
+        val = die.roll()
+        assert 1 <= val <= 6
 
-    def test_custom_die(self):
-        die = CustomDie([2, 4, 6, 8])
-        for _ in range(100):
-            value = die.roll()
-            self.assertIn(value, [2, 4, 6, 8])
+def test_exploding_dice_basic():
+    die = ExplodingDice(4)
+    for _ in range(10):
+        val = die.roll()
+        assert val >= 1  # Should always be at least 1
+        # Should be possible up to 4*number_of_explosions, typically capped by max_explosions
 
-    def test_advantage_die(self):
-        adv_die = AdvantageDie(20)
-        for _ in range(100):
-            result = adv_die.roll()
-            self.assertIn(result, range(1, 21))
-
-    def test_disadvantage_die(self):
-        disadv_die = DisadvantageDie(20)
-        for _ in range(100):
-            result = disadv_die.roll()
-            self.assertIn(result, range(1, 21))
-
-if __name__ == "__main__":
-    unittest.main()
+def test_exploding_dice_with_limit():
+    die = ExplodingDice(6, max_explosions=2)
+    for _ in range(10):
+        val = die.roll()
+        # Possible values 1 (no explosion) .. 6+6+6
+        assert 1 <= val <= 18

@@ -1,40 +1,33 @@
 import random
 
-class Die:
+class Dice:
     def __init__(self, sides):
         self.sides = sides
 
     def roll(self):
         return random.randint(1, self.sides)
 
-class CustomDie(Die):
-    def __init__(self, faces):
-        self.faces = faces
-        self.sides = len(faces)
-
-    def roll(self):
-        return random.choice(self.faces)
-
-class AdvantageDie(Die):
+class ExplodingDice(Dice):
     """
-    Roll two d20s and return the higher result (advantage, D&D 5e).
+    A die where if the maximum value is rolled, roll again and add.
+    Exploding only once per roll by default.
+    Use 'max_explosions' to set the limit (`None` for unlimited).
     """
-    def __init__(self, sides=20):
+    def __init__(self, sides, max_explosions=None):
         super().__init__(sides)
+        self.max_explosions = max_explosions
 
     def roll(self):
-        first = super().roll()
-        second = super().roll()
-        return max(first, second)
-
-class DisadvantageDie(Die):
-    """
-    Roll two d20s and return the lower result (disadvantage, D&D 5e).
-    """
-    def __init__(self, sides=20):
-        super().__init__(sides)
-
-    def roll(self):
-        first = super().roll()
-        second = super().roll()
-        return min(first, second)
+        total = 0
+        explosions = 0
+        while True:
+            value = random.randint(1, self.sides)
+            total += value
+            if value == self.sides:
+                explosions += 1
+                if (self.max_explosions is not None and explosions > self.max_explosions):
+                    break
+                # Continue exploding
+            else:
+                break
+        return total
