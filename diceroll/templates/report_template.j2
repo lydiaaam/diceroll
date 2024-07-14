@@ -1,0 +1,10 @@
+{% extends "base.j2" %}
+{% block content %}
+<h1>Dice Roll Statistics Report</h1>
+<ul>
+  <li>Total Rolls: {{ total_rolls }}</li>
+  <li>Mean: {{ mean }}</li>
+  <li>Median: {{ median }}</li>
+  <li>Mode: {{ mode }}</li>
+</ul>
+{% endblock %}
