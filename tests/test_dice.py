@@ -1,26 +1,29 @@
-import unittest
-from diceroll.dice import Die, DicePool
+import pytest
+from diceroll.dice import Dice
+from diceroll.roller import roll_dice
 
-class TestDicePool(unittest.TestCase):
-    def test_pool_keep_highest(self):
-        pool = DicePool(count=5, sides=6, keep=3, keep_highest=True)
-        result = pool.roll()
-        self.assertEqual(len(result['rolls']), 5)
-        self.assertEqual(len(result['kept']), 3)
-        self.assertTrue(all(r in range(1, 7) for r in result['rolls']))
+class DummyModifier:
+    def apply(self, value):
+        return value + 1
 
-    def test_pool_keep_lowest(self):
-        pool = DicePool(count=4, sides=8, keep=2, keep_highest=False)
-        result = pool.roll()
-        self.assertEqual(len(result['rolls']), 4)
-        self.assertEqual(len(result['kept']), 2)
-        self.assertTrue(all(r in range(1, 9) for r in result['rolls']))
+def test_exploding_dice_basic():
+    dice = Dice(1, 6)
+    total, rolls = roll_dice(dice, explode=True)
+    assert total >= min(rolls)
+    assert all(1 <= r <= 6 for r in rolls)
+    # Cannot guarantee an explosion, but can check that rolls is not empty
+    assert len(rolls) >= 1
 
-    def test_pool_no_keep(self):
-        pool = DicePool(count=3, sides=10)
-        result = pool.roll()
-        self.assertEqual(len(result['rolls']), 3)
-        self.assertEqual(len(result['kept']), 3)
+def test_exploding_dice_with_modifier():
+    dice = Dice(2, 4)
+    mod = [DummyModifier()]
+    total, rolls = roll_dice(dice, modifiers=mod, explode=True)
+    # The dummy modifier adds 1
+    assert total >= sum(rolls)
+    assert total == sum(rolls) + 1
 
-if __name__ == "__main__":
-    unittest.main()
+def test_regular_roll_no_explode():
+    dice = Dice(2, 6)
+    total, rolls = roll_dice(dice, explode=False)
+    assert len(rolls) == 2
+    assert all(1 <= r <= 6 for r in rolls)
