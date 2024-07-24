@@ -1,29 +1,33 @@
 import pytest
-from diceroll.dice import Dice
-from diceroll.roller import roll_dice
+from diceroll.dice import Die
+from diceroll.roller import Roller
 
-class DummyModifier:
-    def apply(self, value):
-        return value + 1
+def test_roll_exploding_no_explosion(monkeypatch):
+    die = Die(6)
+    r = Roller()
+    # monkeypatch die.roll to always return 3
+    monkeypatch.setattr(die, 'roll', lambda: 3)
+    result = r.roll_exploding(die)
+    assert result['rolls'] == [3]
+    assert result['explosions'] == 0
+    assert result['total'] == 3
 
-def test_exploding_dice_basic():
-    dice = Dice(1, 6)
-    total, rolls = roll_dice(dice, explode=True)
-    assert total >= min(rolls)
-    assert all(1 <= r <= 6 for r in rolls)
-    # Cannot guarantee an explosion, but can check that rolls is not empty
-    assert len(rolls) >= 1
+def test_roll_exploding_single_explosion(monkeypatch):
+    die = Die(6)
+    r = Roller()
+    sequence = [6, 2]
+    monkeypatch.setattr(die, 'roll', lambda: sequence.pop(0))
+    result = r.roll_exploding(die)
+    assert result['rolls'] == [6, 2]
+    assert result['explosions'] == 1
+    assert result['total'] == 8
 
-def test_exploding_dice_with_modifier():
-    dice = Dice(2, 4)
-    mod = [DummyModifier()]
-    total, rolls = roll_dice(dice, modifiers=mod, explode=True)
-    # The dummy modifier adds 1
-    assert total >= sum(rolls)
-    assert total == sum(rolls) + 1
-
-def test_regular_roll_no_explode():
-    dice = Dice(2, 6)
-    total, rolls = roll_dice(dice, explode=False)
-    assert len(rolls) == 2
-    assert all(1 <= r <= 6 for r in rolls)
+def test_roll_exploding_multiple_explosions(monkeypatch):
+    die = Die(6)
+    r = Roller()
+    sequence = [6, 6, 4]
+    monkeypatch.setattr(die, 'roll', lambda: sequence.pop(0))
+    result = r.roll_exploding(die)
+    assert result['rolls'] == [6, 6, 4]
+    assert result['explosions'] == 2
+    assert result['total'] == 16

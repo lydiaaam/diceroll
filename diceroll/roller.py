@@ -1,34 +1,41 @@
-from .dice import Dice
-from .utils import Modifier
-import random
+from .dice import Die
+from .utils import ensure_iterable
 
-def roll_dice(dice: Dice, modifiers=None, explode=False):
-    """
-    Roll a Dice object with optional modifiers.
-    If explode is True, implements exploding dice (reroll and add if max is rolled).
-    """
-    total = 0
-    rolls = []
-    num = dice.num
-    mod = modifiers or []
-    for _ in range(num):
-        roll_total, individual_rolls = _roll_with_explode(dice.sides, explode)
-        total += roll_total
-        rolls.extend(individual_rolls)
-    # Apply modifiers
-    for m in mod:
-        if isinstance(m, Modifier):
-            total = m.apply(total)
-    return total, rolls
+class Roller:
+    def __init__(self):
+        pass
 
-def _roll_with_explode(sides, explode):
-    roll_total = 0
-    rolls = []
-    last_roll = random.randint(1, sides)
-    roll_total += last_roll
-    rolls.append(last_roll)
-    while explode and last_roll == sides:
-        last_roll = random.randint(1, sides)
-        roll_total += last_roll
-        rolls.append(last_roll)
-    return roll_total, rolls
+    def roll(self, dice, modifier=0):
+        results = []
+        for die in ensure_iterable(dice):
+            result = die.roll()
+            results.append(result)
+        total = sum(results) + modifier
+        return {
+            'results': results,
+            'modifier': modifier,
+            'total': total
+        }
+
+    def roll_exploding(self, die, max_explosions=10):
+        """
+        Roll a die with the exploding dice mechanic. If the highest value is rolled,
+        roll again and add the result. This repeats up to max_explosions times.
+
+        die: a Die instance
+        max_explosions: to prevent infinite loops
+        Returns: dict with individual rolls, explosion count and total
+        """
+        rolls = []
+        explosion_count = 0
+        result = die.roll()
+        rolls.append(result)
+        while result == die.sides and explosion_count < max_explosions:
+            explosion_count += 1
+            result = die.roll()
+            rolls.append(result)
+        return {
+            'rolls': rolls,
+            'explosions': explosion_count,
+            'total': sum(rolls)
+        }
