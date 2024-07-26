@@ -1,0 +1,15 @@
+#!/bin/sh
+# Simple pre-commit hook to check for Python syntax errors
+files=$(git diff --cached --name-only --diff-filter=ACM | grep '.py$')
+
+if [ -n "$files" ]; then
+  for file in $files; do
+    python -m py_compile "$file"
+    if [ $? -ne 0 ]; then
+      echo "Syntax error in $file. Commit aborted."
+      exit 1
+    fi
+  done
+fi
+
+exit 0
