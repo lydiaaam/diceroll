@@ -1,41 +1,27 @@
-from .dice import Die
-from .utils import ensure_iterable
+from .dice import Dice
 
-class Roller:
-    def __init__(self):
-        pass
 
-    def roll(self, dice, modifier=0):
-        results = []
-        for die in ensure_iterable(dice):
-            result = die.roll()
-            results.append(result)
-        total = sum(results) + modifier
-        return {
-            'results': results,
-            'modifier': modifier,
-            'total': total
-        }
+def roll_pool(dice_list, modifier=0, aggregation='sum'):
+    """
+    Roll a pool of dice and aggregate the results.
 
-    def roll_exploding(self, die, max_explosions=10):
-        """
-        Roll a die with the exploding dice mechanic. If the highest value is rolled,
-        roll again and add the result. This repeats up to max_explosions times.
+    Parameters:
+        dice_list (list): List of Dice objects.
+        modifier (int, optional): Value to add to the aggregated result.
+        aggregation (str, optional): Aggregation method: 'sum', 'max', 'min'. Default is 'sum'.
+    Returns:
+        dict: { 'rolls': [int, ...], 'result': int }
+    """
+    rolls = [die.roll() for die in dice_list]
 
-        die: a Die instance
-        max_explosions: to prevent infinite loops
-        Returns: dict with individual rolls, explosion count and total
-        """
-        rolls = []
-        explosion_count = 0
-        result = die.roll()
-        rolls.append(result)
-        while result == die.sides and explosion_count < max_explosions:
-            explosion_count += 1
-            result = die.roll()
-            rolls.append(result)
-        return {
-            'rolls': rolls,
-            'explosions': explosion_count,
-            'total': sum(rolls)
-        }
+    if aggregation == 'sum':
+        result = sum(rolls)
+    elif aggregation == 'max':
+        result = max(rolls)
+    elif aggregation == 'min':
+        result = min(rolls)
+    else:
+        raise ValueError(f"Unknown aggregation: {aggregation}")
+
+    result += modifier
+    return {'rolls': rolls, 'result': result}
