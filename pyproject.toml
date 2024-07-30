@@ -3,10 +3,14 @@ requires = ["setuptools", "wheel"]
 
 [project]
 name = "diceroll"
-description = "A small Python library to simulate complex dice mechanics for tabletop games."
 version = "0.1.0"
+description = "A small Python library to simulate complex dice mechanics for tabletop games."
+requires-python = ">=3.7"
+dependencies = [
+    "jinja2 >=3.0.0"
+]
 
 [project.optional-dependencies]
 test = [
-    "pytest"
+    "pytest >= 6.0.0"
 ]
