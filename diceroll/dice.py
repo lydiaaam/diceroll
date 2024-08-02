@@ -1,34 +1,46 @@
-from typing import List, Optional
 import random
+from typing import List, Optional
 
-class Die:
-    def __init__(self, sides: int = 6, faces: Optional[List[int]] = None):
-        if faces:
-            self.faces = faces
-        else:
-            self.faces = list(range(1, sides + 1))
-        self.sides = len(self.faces)
-    
-    def roll(self):
+class StandardDie:
+    def __init__(self, sides: int):
+        if sides < 1:
+            raise ValueError("A die must have at least one side.")
+        self.sides = sides
+
+    def roll(self) -> int:
+        return random.randint(1, self.sides)
+
+    def explode_roll(self) -> List[int]:
+        """
+        Roll the die with the 'exploding' mechanic: each time the maximum number is rolled,
+        roll again and add to results. Returns a list of roll results.
+        """
+        results = []
+        roll = self.roll()
+        results.append(roll)
+        while roll == self.sides:
+            roll = self.roll()
+            results.append(roll)
+        return results
+
+class CustomDie:
+    def __init__(self, faces: List[int]):
+        if not faces:
+            raise ValueError("Custom die must have at least one face.")
+        self.faces = faces
+
+    def roll(self) -> int:
         return random.choice(self.faces)
 
-class DicePool:
-    def __init__(self, count: int, sides: int = 6, keep: Optional[int] = None, keep_highest: bool = True):
-        self.count = count
-        self.sides = sides
-        self.keep = keep
-        self.keep_highest = keep_highest
-        self.die = Die(sides)
-
-    def roll(self):
-        rolls = [self.die.roll() for _ in range(self.count)]
-        if self.keep is not None and 0 < self.keep < self.count:
-            sorted_rolls = sorted(rolls, reverse=self.keep_highest)
-            kept = sorted_rolls[:self.keep]
-        else:
-            kept = rolls
-        return {
-            'rolls': rolls,
-            'kept': kept,
-            'total': sum(kept)
-        }
+    def explode_roll(self) -> List[int]:
+        """
+        Exploding mechanic for custom dice. Explodes if the highest face is rolled.
+        """
+        results = []
+        max_face = max(self.faces)
+        roll = self.roll()
+        results.append(roll)
+        while roll == max_face:
+            roll = self.roll()
+            results.append(roll)
+        return results
