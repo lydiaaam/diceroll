@@ -1,17 +1,22 @@
 import re
-from typing import Tuple, Optional
+from .dice import Dice
 
-def parse_dice_notation(s: str) -> Optional[Tuple[int, int, int]]:
+ROLL_PATTERN = re.compile(r"(\d*)d(\d+)([+-]\d+)?")
+
+def parse_roll_expression(expr):
     """
-    Parse a dice notation string (e.g., '3d6+2').
-    Returns (num_dice, sides, modifier) or None on failure.
+    Parses a roll expression like '2d6+3' or '1d20-2' and returns a tuple (num_dice, num_sides, modifier).
     """
-    pattern = r'(?i)^(?P<count>\d+)d(?P<sides>\d+)(?P<mod>[+-]\d+)?$'
-    match = re.match(pattern, s.strip())
+    expr = expr.replace(" ", "")
+    match = ROLL_PATTERN.fullmatch(expr)
     if not match:
-        return None
-    count = int(match.group('count'))
-    sides = int(match.group('sides'))
-    mod_str = match.group('mod')
-    modifier = int(mod_str) if mod_str else 0
-    return (count, sides, modifier)
+        raise ValueError(f"Invalid roll expression: {expr}")
+    num_dice = int(match.group(1) or 1)
+    num_sides = int(match.group(2))
+    modifier_str = match.group(3)
+    modifier = int(modifier_str) if modifier_str else 0
+    return num_dice, num_sides, modifier
+
+def create_dice_from_expr(expr):
+    num_dice, num_sides, modifier = parse_roll_expression(expr)
+    return Dice(num_dice, num_sides, modifier)
