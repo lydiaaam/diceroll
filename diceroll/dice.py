@@ -1,46 +1,27 @@
 import random
-from typing import List, Optional
+from typing import List, Optional, Callable, Any
 
-class StandardDie:
-    def __init__(self, sides: int):
-        if sides < 1:
-            raise ValueError("A die must have at least one side.")
-        self.sides = sides
-
-    def roll(self) -> int:
-        return random.randint(1, self.sides)
-
-    def explode_roll(self) -> List[int]:
-        """
-        Roll the die with the 'exploding' mechanic: each time the maximum number is rolled,
-        roll again and add to results. Returns a list of roll results.
-        """
-        results = []
-        roll = self.roll()
-        results.append(roll)
-        while roll == self.sides:
-            roll = self.roll()
-            results.append(roll)
-        return results
-
-class CustomDie:
-    def __init__(self, faces: List[int]):
-        if not faces:
-            raise ValueError("Custom die must have at least one face.")
+class Die:
+    def __init__(self, faces: List[Any]):
         self.faces = faces
-
-    def roll(self) -> int:
+    
+    def roll(self) -> Any:
         return random.choice(self.faces)
 
-    def explode_roll(self) -> List[int]:
-        """
-        Exploding mechanic for custom dice. Explodes if the highest face is rolled.
-        """
-        results = []
-        max_face = max(self.faces)
-        roll = self.roll()
-        results.append(roll)
-        while roll == max_face:
-            roll = self.roll()
-            results.append(roll)
-        return results
+class CustomDie(Die):
+    def __init__(self, faces: List[Any], reroll_condition: Optional[Callable[[Any], bool]] = None):
+        super().__init__(faces)
+        self.reroll_condition = reroll_condition
+
+    def roll(self) -> Any:
+        result = super().roll()
+        if self.reroll_condition:
+            # Fix: prevent infinite reroll by limiting attempts
+            attempts = 0
+            max_attempts = 100
+            while self.reroll_condition(result):
+                result = super().roll()
+                attempts += 1
+                if attempts >= max_attempts:
+                    break
+        return result
