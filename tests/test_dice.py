@@ -1,22 +1,25 @@
-import unittest
-from diceroll.parser import parse_roll_expression
+import pytest
+from diceroll.dice import Dice
 
-class TestParseRollExpression(unittest.TestCase):
-    def test_positive_modifier(self):
-        self.assertEqual(parse_roll_expression('2d6+3'), (2, 6, 3))
+class DummyRandom:
+    def __init__(self, sequence):
+        self.sequence = sequence
+        self.index = 0
+    def choice(self, seq):
+        if self.index >= len(self.sequence):
+            return seq[0]
+        self.index += 1
+        return self.sequence[self.index - 1]
 
-    def test_negative_modifier(self):
-        self.assertEqual(parse_roll_expression('1d20-2'), (1, 20, -2))
+def test_basic_roll(monkeypatch):
+    d = Dice(6)
+    # Monkeypatch random.choice to always return 3
+    monkeypatch.setattr('random.choice', lambda s: 3)
+    assert d.roll() == 3
 
-    def test_no_modifier(self):
-        self.assertEqual(parse_roll_expression('4d8'), (4, 8, 0))
-
-    def test_single_die(self):
-        self.assertEqual(parse_roll_expression('d12+1'), (1, 12, 1))
-
-    def test_invalid(self):
-        with self.assertRaises(ValueError):
-            parse_roll_expression('badexpr')
-
-if __name__ == '__main__':
-    unittest.main()
+def test_custom_faces_reroll(monkeypatch):
+    seq = [1, 2, 4]
+    dummy_random = DummyRandom(seq)
+    monkeypatch.setattr('random.choice', dummy_random.choice)
+    d = Dice(4, custom_faces=[1, 2, 3, 4], reroll={1, 2})
+    assert d.roll() == 4

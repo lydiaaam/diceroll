@@ -1,27 +1,23 @@
 import random
-from typing import List, Optional, Callable, Any
+from diceroll.utils import parse_dice_notation
 
-class Die:
-    def __init__(self, faces: List[Any]):
-        self.faces = faces
-    
-    def roll(self) -> Any:
-        return random.choice(self.faces)
+class Dice:
+    def __init__(self, sides, custom_faces=None, reroll=None):
+        self.sides = sides
+        self.custom_faces = custom_faces or list(range(1, sides + 1))
+        self.reroll = reroll
 
-class CustomDie(Die):
-    def __init__(self, faces: List[Any], reroll_condition: Optional[Callable[[Any], bool]] = None):
-        super().__init__(faces)
-        self.reroll_condition = reroll_condition
-
-    def roll(self) -> Any:
-        result = super().roll()
-        if self.reroll_condition:
-            # Fix: prevent infinite reroll by limiting attempts
+    def roll(self):
+        value = random.choice(self.custom_faces)
+        # If reroll is enabled, reroll if value is in reroll
+        if self.reroll and value in self.reroll:
             attempts = 0
-            max_attempts = 100
-            while self.reroll_condition(result):
-                result = super().roll()
+            while value in self.reroll and attempts < 100:
+                value = random.choice(self.custom_faces)
                 attempts += 1
-                if attempts >= max_attempts:
-                    break
-        return result
+        return value
+
+    @staticmethod
+    def from_string(notation):
+        sides, custom_faces, reroll = parse_dice_notation(notation)
+        return Dice(sides, custom_faces, reroll)
