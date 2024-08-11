@@ -1,12 +1,22 @@
-def clamp(value, min_value, max_value):
-    """
-    Clamp a value between a minimum and maximum.
-    """
-    return max(min_value, min(value, max_value))
 
-
-def flatten(list_of_lists):
+def format_dice_result(result):
     """
-    Flatten a list of lists into a single list.
+    Returns a nicely formatted string representing the dice roll result.
+    Args:
+        result (dict): Result from a dice roll, expected to include 'total', 'rolls', and optionally 'modifiers'.
+    Returns:
+        str: Human-readable string summarizing the roll outcome.
     """
-    return [item for sublist in list_of_lists for item in sublist]
+    total = result.get('total')
+    rolls = result.get('rolls', [])
+    modifiers = result.get('modifiers', [])
+    rolls_str = ', '.join(str(r) for r in rolls)
+    mod_str = (
+        ' + '.join(f"{m['name']}({m['value']})" for m in modifiers)
+        if modifiers else ''
+    )
+    parts = [f"Rolls: [{rolls_str}]"]
+    if mod_str:
+        parts.append(f"Modifiers: {mod_str}")
+    parts.append(f"Total: {total}")
+    return ' | '.join(parts)
