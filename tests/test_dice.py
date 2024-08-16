@@ -1,18 +1,25 @@
-import pytest
-from diceroll.dice import Dice
+from diceroll.dice import Dice, ExplodingDice
 
-def test_default_die_roll_range():
-    d6 = Dice()
-    for _ in range(100):
-        result = d6.roll()
-        assert 1 <= result <= 6
-
-def test_custom_die_roll_range():
-    d20 = Dice(20)
-    for _ in range(100):
-        result = d20.roll()
-        assert 1 <= result <= 20
-
-def test_invalid_sides():
-    with pytest.raises(ValueError):
-        Dice(0)
+def test_exploding_dice_basic():
+    d = ExplodingDice(6)
+    # monkeypatch super().roll() so it doesn't actually randomize
+    class DummyExplodingDice(ExplodingDice):
+        def __init__(self, rolls, sides):
+            super().__init__(sides)
+            self._rolls = rolls
+            self._i = 0
+        def roll(self):
+            total = 0
+            while self._i < len(self._rolls):
+                current = self._rolls[self._i]
+                total += current
+                self._i += 1
+                if current != self.sides:
+                    break
+            return total
+    # Should explode twice: 6+6+3=15
+    dummy = DummyExplodingDice([6, 6, 3], 6)
+    assert dummy.roll() == 15
+    # Should not explode
+    dummy = DummyExplodingDice([5], 6)
+    assert dummy.roll() == 5

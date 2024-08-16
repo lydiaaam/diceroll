@@ -1,25 +1,22 @@
-from .utils import format_dice_result
+from random import randint
 
 class Dice:
-    def __init__(self, sides=6):
+    def __init__(self, sides):
         self.sides = sides
+    
+    def roll(self):
+        return randint(1, self.sides)
 
-    def roll(self, num=1, modifiers=None):
-        import random
-        rolls = [random.randint(1, self.sides) for _ in range(num)]
-        total = sum(rolls)
-        detail_mods = []
-        if modifiers:
-            for mod in modifiers:
-                total += mod['value']
-                detail_mods.append(mod)
-        result = {
-            'rolls': rolls,
-            'modifiers': detail_mods,
-            'total': total
-        }
-        return result
-
-    def roll_pretty(self, num=1, modifiers=None):
-        result = self.roll(num, modifiers)
-        return format_dice_result(result)
+class ExplodingDice(Dice):
+    """
+    A dice that 'explodes': when rolled at max value, it rolls again and adds the result.
+    Roll can theoretically be infinite, continues as long as max value is rolled.
+    """
+    def roll(self):
+        total = 0
+        roll = super().roll()
+        total += roll
+        while roll == self.sides:
+            roll = super().roll()
+            total += roll
+        return total
