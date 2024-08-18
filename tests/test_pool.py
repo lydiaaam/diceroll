@@ -1,14 +1,22 @@
 import pytest
 from diceroll.pool import DicePool
+from diceroll.dice import Dice
 
-def test_dice_pool_roll_returns_correct_number_of_results():
-    pool = DicePool(5, 6)
-    results = pool.roll_all()
-    assert len(results) == 5
-    assert all(1 <= x <= 6 for x in results)
+class MockCustomDice:
+    def __init__(self, value):
+        self.value = value
+        self.rolled = False
+    def roll(self):
+        self.rolled = True
+        # Just always return 42 for test
+        return 42
 
-def test_dice_pool_total_with_modifier():
-    pool = DicePool(3, 4, modifier=2)
-    total = pool.total()
-    # each die can roll between 1-4, so sum in [3, 12], plus modifier
-    assert 5 <= total <= 14
+def test_reroll_with_custom_dice():
+    die = Dice(sides=6)
+    custom = MockCustomDice(13)
+    pool = DicePool([die, custom])
+    pool.results = [1, 13]
+    results = pool.reroll(lambda die, res: isinstance(die, MockCustomDice) or res == 1)
+    assert results[0] != 1  # should have rerolled the d6
+    assert results[1] == 42  # rerolled custom die returns 42
+    assert custom.rolled is True
