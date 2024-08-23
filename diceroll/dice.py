@@ -1,21 +1,17 @@
-import random
-from .exceptions import DiceRollError
+from diceroll.roller import roll_die
 
-class Dice:
-    def __init__(self, sides, modifier=0):
-        if sides < 1:
-            raise DiceRollError('Dice must have at least one side.')
+class Die:
+    def __init__(self, sides):
         self.sides = sides
-        self.modifier = modifier
 
     def roll(self):
-        result = random.randint(1, self.sides)
-        return result + self.modifier
+        return roll_die(self.sides)
 
-    def set_modifier(self, modifier):
-        self.modifier = modifier
+class CustomDie(Die):
+    def __init__(self, faces):
+        self.faces = list(faces)
+        self.sides = len(faces)
 
-    def __repr__(self):
-        if self.modifier:
-            return f"d{self.sides}+{self.modifier}"
-        return f"d{self.sides}"
+    def roll(self):
+        from diceroll.roller import roll_custom_die
+        return roll_custom_die(self.faces)
