@@ -2,21 +2,17 @@ import pytest
 from diceroll.pool import DicePool
 from diceroll.dice import Dice
 
-class MockCustomDice:
-    def __init__(self, value):
-        self.value = value
-        self.rolled = False
-    def roll(self):
-        self.rolled = True
-        # Just always return 42 for test
-        return 42
+def test_dicepool_basic_roll():
+    pool = DicePool(6, 5)
+    results = pool.roll()
+    assert len(results) == 5
+    assert all(1 <= r <= 6 for r in results)
 
-def test_reroll_with_custom_dice():
-    die = Dice(sides=6)
-    custom = MockCustomDice(13)
-    pool = DicePool([die, custom])
-    pool.results = [1, 13]
-    results = pool.reroll(lambda die, res: isinstance(die, MockCustomDice) or res == 1)
-    assert results[0] != 1  # should have rerolled the d6
-    assert results[1] == 42  # rerolled custom die returns 42
-    assert custom.rolled is True
+def test_dicepool_explode():
+    fake_d6 = Dice(6)
+    fake_d6.roll = lambda: 6  # always explode
+    pool = DicePool(fake_d6, 2, explode=True)
+    results = pool.roll()
+    # Both dice should explode at least once
+    assert len(results) >= 4  # 2 dice rolled, both explode at least once
+    assert all(r == 6 for r in results[:4])
