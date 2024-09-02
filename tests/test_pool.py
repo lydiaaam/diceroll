@@ -1,18 +1,38 @@
-import pytest
-from diceroll.pool import DicePool
+import unittest
 from diceroll.dice import Dice
+from diceroll.pool import DicePool
 
-def test_dicepool_basic_roll():
-    pool = DicePool(6, 5)
-    results = pool.roll()
-    assert len(results) == 5
-    assert all(1 <= r <= 6 for r in results)
+class TestDicePool(unittest.TestCase):
+    def test_add_and_roll(self):
+        pool = DicePool()
+        pool.add('attack', Dice(6))
+        pool.add('attack', Dice(8))
+        pool.add('defense', Dice(4))
+        result = pool.roll()
+        self.assertIn('attack', result)
+        self.assertIn('defense', result)
+        self.assertEqual(len(result['attack']), 2)
+        self.assertEqual(len(result['defense']), 1)
+        for val in result['attack']:
+            self.assertTrue(1 <= val <= 8)
+        for val in result['defense']:
+            self.assertTrue(1 <= val <= 4)
+    
+    def test_total(self):
+        pool = DicePool()
+        pool.add('A', Dice(6))
+        pool.add('A', Dice(6))
+        t = pool.total('A')
+        self.assertTrue(2 <= t <= 12)
+    
+    def test_clear(self):
+        pool = DicePool()
+        pool.add('foo', Dice(6))
+        pool.clear('foo')
+        self.assertNotIn('foo', pool.groups)
+        pool.add('bar', Dice(6))
+        pool.clear()
+        self.assertEqual(len(pool.groups), 0)
 
-def test_dicepool_explode():
-    fake_d6 = Dice(6)
-    fake_d6.roll = lambda: 6  # always explode
-    pool = DicePool(fake_d6, 2, explode=True)
-    results = pool.roll()
-    # Both dice should explode at least once
-    assert len(results) >= 4  # 2 dice rolled, both explode at least once
-    assert all(r == 6 for r in results[:4])
+if __name__ == '__main__':
+    unittest.main()
