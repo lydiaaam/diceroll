@@ -3,36 +3,33 @@ from diceroll.dice import Dice
 from diceroll.pool import DicePool
 
 class TestDicePool(unittest.TestCase):
-    def test_add_and_roll(self):
-        pool = DicePool()
-        pool.add('attack', Dice(6))
-        pool.add('attack', Dice(8))
-        pool.add('defense', Dice(4))
+    def test_pool_basic_modifiers(self):
+        die1 = Dice(6)
+        die2 = Dice(6)
+        pool = DicePool([die1, die2])
+        pool.add_modifier('+2')
+        # Should be (1d6 + 1d6) + 2, result >= 4
         result = pool.roll()
-        self.assertIn('attack', result)
-        self.assertIn('defense', result)
-        self.assertEqual(len(result['attack']), 2)
-        self.assertEqual(len(result['defense']), 1)
-        for val in result['attack']:
-            self.assertTrue(1 <= val <= 8)
-        for val in result['defense']:
-            self.assertTrue(1 <= val <= 4)
-    
-    def test_total(self):
-        pool = DicePool()
-        pool.add('A', Dice(6))
-        pool.add('A', Dice(6))
-        t = pool.total('A')
-        self.assertTrue(2 <= t <= 12)
-    
-    def test_clear(self):
-        pool = DicePool()
-        pool.add('foo', Dice(6))
-        pool.clear('foo')
-        self.assertNotIn('foo', pool.groups)
-        pool.add('bar', Dice(6))
-        pool.clear()
-        self.assertEqual(len(pool.groups), 0)
+        self.assertIn('result', result)
+        res_val = result['result']
+        self.assertGreaterEqual(res_val, 4)
+        self.assertLessEqual(res_val, 14)
+
+    def test_pool_negative_modifier(self):
+        die = Dice(10)
+        pool = DicePool([die], modifiers=['-3'])
+        result = pool.roll()
+        val = result['result']
+        self.assertGreaterEqual(val, -2)
+        self.assertLessEqual(val, 7)
+
+    def test_pool_int_modifier(self):
+        die = Dice(4)
+        pool = DicePool([die], modifiers=[-1])
+        result = pool.roll()
+        val = result['result']
+        self.assertGreaterEqual(val, 0)
+        self.assertLessEqual(val, 3)
 
 if __name__ == '__main__':
     unittest.main()
