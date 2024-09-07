@@ -1,41 +1,22 @@
-from .dice import Dice
-from .exceptions import DiceRollError
+from typing import List, Optional
+from diceroll.dice import Dice
 
 class DicePool:
-    def __init__(self, dice_list=None, modifiers=None):
-        self.dice = dice_list or []
-        self.modifiers = modifiers or []
+    def __init__(self, dice: Dice, count: int):
+        self.dice = dice
+        self.count = count
+        self.results: Optional[List[int]] = None
 
     def roll(self):
-        rolls = [d.roll() for d in self.dice]
-        result = sum(rolls)
-        for mod in self.modifiers:
-            result = self._apply_modifier(result, mod)
-        return {
-            'rolls': rolls,
-            'result': result,
-            'modifiers': self.modifiers
-        }
+        self.results = [self.dice.roll() for _ in range(self.count)]
+        return self.results
 
-    def add_die(self, die):
-        self.dice.append(die)
+    def highest(self, n: int) -> List[int]:
+        if self.results is None:
+            self.roll()
+        return sorted(self.results, reverse=True)[:n]
 
-    def add_modifier(self, modifier):
-        self.modifiers.append(modifier)
-
-    def _apply_modifier(self, value, modifier):
-        try:
-            if callable(modifier):
-                return modifier(value)
-            elif isinstance(modifier, str):
-                if modifier.startswith('+'):
-                    return value + int(modifier[1:])
-                elif modifier.startswith('-'):
-                    return value - int(modifier[1:])
-                else:
-                    return value
-            else:
-                # Assume it's an int for add
-                return value + int(modifier)
-        except (ValueError, TypeError):
-            raise DiceRollError(f"Invalid pool modifier: {modifier}")
+    def lowest(self, n: int) -> List[int]:
+        if self.results is None:
+            self.roll()
+        return sorted(self.results)[:n]
