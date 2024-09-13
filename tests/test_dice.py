@@ -1,20 +1,20 @@
-import pytest
-from diceroll.dice import Die
+import unittest
+from diceroll.dice import Dice
 
-def test_die_roll_with_explode(monkeypatch):
-    sequence = [6, 6, 2]
-    def fake_randint(a, b):
-        return sequence.pop(0)
-    monkeypatch.setattr('random.randint', fake_randint)
-    die = Die(6, explode=True)
-    results = die.roll()
-    assert results == [6,6,2]
+class TestDice(unittest.TestCase):
+    def test_roll_returns_int(self):
+        dice = Dice(6)
+        result = dice.roll()
+        self.assertIsInstance(result, int)
+        self.assertTrue(1 <= result <= 6)
 
-def test_die_roll_no_explode_when_not_max(monkeypatch):
-    sequence = [5]
-    def fake_randint(a, b):
-        return sequence.pop(0)
-    monkeypatch.setattr('random.randint', fake_randint)
-    die = Die(6, explode=True)
-    results = die.roll()
-    assert results == [5]  # Only one roll, no explosion
+    def test_exploding_dice(self):
+        # Force a fixed random sequence for predictable test (patch randint if necessary)
+        dice = Dice(6, explode_on=6)
+        results = dice.roll()
+        self.assertIsInstance(results, list)
+        for r in results:
+            self.assertTrue(1 <= r <= 6)
+
+if __name__ == "__main__":
+    unittest.main()

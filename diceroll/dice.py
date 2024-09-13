@@ -1,23 +1,15 @@
-import random
-from .exceptions import DiceRollError
+from random import randint
 
-class Die:
-    def __init__(self, sides, explode=False, explode_value=None):
+class Dice:
+    def __init__(self, sides, explode_on=None):
         self.sides = sides
-        self.explode = explode
-        self.explode_value = explode_value if explode_value is not None else sides
-        if self.sides < 1:
-            raise DiceRollError("Die must have at least 1 side.")
-
-    def roll_once(self):
-        return random.randint(1, self.sides)
+        self.explode_on = explode_on
 
     def roll(self):
-        results = []
-        value = self.roll_once()
-        results.append(value)
-        # Exploding dice, reroll and add if rolled value matches explode_value
-        while self.explode and value == self.explode_value:
-            value = self.roll_once()
-            results.append(value)
-        return results
+        result = randint(1, self.sides)
+        results = [result]
+        if self.explode_on is not None:
+            while result == self.explode_on:
+                result = randint(1, self.sides)
+                results.append(result)
+        return results if self.explode_on is not None else results[0]
