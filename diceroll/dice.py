@@ -1,28 +1,23 @@
 import random
-from diceroll.exceptions import DiceError
+from .exceptions import DiceRollError
 
 class Die:
-    def __init__(self, sides):
-        if isinstance(sides, int):
-            self.sides = list(range(1, sides + 1))
-            self.custom = False
-        elif isinstance(sides, (list, tuple)) and all(isinstance(v, int) for v in sides):
-            self.sides = list(sides)
-            self.custom = True
-        else:
-            raise DiceError('Invalid die sides: {}'.format(sides))
+    def __init__(self, sides, explode=False, explode_value=None):
+        self.sides = sides
+        self.explode = explode
+        self.explode_value = explode_value if explode_value is not None else sides
+        if self.sides < 1:
+            raise DiceRollError("Die must have at least 1 side.")
+
+    def roll_once(self):
+        return random.randint(1, self.sides)
 
     def roll(self):
-        return random.choice(self.sides)
-
-    def explode(self, result=None):
-        if result is None:
-            result = self.roll()
-        total = result
-        results = [result]
-        # Exploding condition should check max value for custom dies as well
-        while result == max(self.sides):
-            result = self.roll()
-            total += result
-            results.append(result)
-        return total, results
+        results = []
+        value = self.roll_once()
+        results.append(value)
+        # Exploding dice, reroll and add if rolled value matches explode_value
+        while self.explode and value == self.explode_value:
+            value = self.roll_once()
+            results.append(value)
+        return results
