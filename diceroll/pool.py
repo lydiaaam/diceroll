@@ -1,22 +1,31 @@
-from typing import List, Optional
-from diceroll.dice import Dice
+from .dice import Dice
+from .roller import Roller
 
-class DicePool:
-    def __init__(self, dice: Dice, count: int):
-        self.dice = dice
-        self.count = count
-        self.results: Optional[List[int]] = None
+class Pool:
+    def __init__(self, dice_list):
+        self.dice_list = dice_list
 
     def roll(self):
-        self.results = [self.dice.roll() for _ in range(self.count)]
-        return self.results
+        return [die.roll() for die in self.dice_list]
 
-    def highest(self, n: int) -> List[int]:
-        if self.results is None:
-            self.roll()
-        return sorted(self.results, reverse=True)[:n]
+    def roll_with_advantage(self):
+        """
+        Rolls each die twice and selects the higher value (advantage).
+        """
+        results = []
+        for die in self.dice_list:
+            roll1 = die.roll()
+            roll2 = die.roll()
+            results.append(max(roll1, roll2))
+        return results
 
-    def lowest(self, n: int) -> List[int]:
-        if self.results is None:
-            self.roll()
-        return sorted(self.results)[:n]
+    def roll_with_disadvantage(self):
+        """
+        Rolls each die twice and selects the lower value (disadvantage).
+        """
+        results = []
+        for die in self.dice_list:
+            roll1 = die.roll()
+            roll2 = die.roll()
+            results.append(min(roll1, roll2))
+        return results
