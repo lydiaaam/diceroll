@@ -1,31 +1,30 @@
 from .dice import Dice
-from .roller import Roller
+from .exceptions import DiceRollError
 
-class Pool:
+class DicePool:
     def __init__(self, dice_list):
         self.dice_list = dice_list
 
     def roll(self):
         return [die.roll() for die in self.dice_list]
 
-    def roll_with_advantage(self):
-        """
-        Rolls each die twice and selects the higher value (advantage).
-        """
-        results = []
-        for die in self.dice_list:
-            roll1 = die.roll()
-            roll2 = die.roll()
-            results.append(max(roll1, roll2))
-        return results
+    def total(self):
+        return sum(self.roll())
 
-    def roll_with_disadvantage(self):
+    def explode(self, threshold=None):
         """
-        Rolls each die twice and selects the lower value (disadvantage).
+        Roll all dice. If a die meets or exceeds threshold, roll again and add result.
+        threshold: if None, uses the maximum value per die.
+        Returns: list of lists, each sublist is the sum of explosions per die.
         """
         results = []
         for die in self.dice_list:
-            roll1 = die.roll()
-            roll2 = die.roll()
-            results.append(min(roll1, roll2))
+            die_results = []
+            roll = die.roll()
+            die_results.append(roll)
+            max_val = threshold if threshold is not None else die.sides
+            while roll >= max_val:
+                roll = die.roll()
+                die_results.append(roll)
+            results.append(die_results)
         return results
