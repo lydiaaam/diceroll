@@ -2,29 +2,29 @@ from .dice import Dice
 from .exceptions import DiceRollError
 
 class DicePool:
-    def __init__(self, dice_list):
-        self.dice_list = dice_list
+    def __init__(self, dice_list=None):
+        self.dice_list = dice_list if dice_list else []
+        self.results = []
 
-    def roll(self):
-        return [die.roll() for die in self.dice_list]
+    def add_die(self, die):
+        self.dice_list.append(die)
 
-    def total(self):
-        return sum(self.roll())
+    def roll_all(self):
+        self.results = []
+        for d in self.dice_list:
+            try:
+                result = d.roll()
+            except DiceRollError as e:
+                result = None
+            self.results.append(result)
+        return self.results
 
-    def explode(self, threshold=None):
-        """
-        Roll all dice. If a die meets or exceeds threshold, roll again and add result.
-        threshold: if None, uses the maximum value per die.
-        Returns: list of lists, each sublist is the sum of explosions per die.
-        """
-        results = []
-        for die in self.dice_list:
-            die_results = []
-            roll = die.roll()
-            die_results.append(roll)
-            max_val = threshold if threshold is not None else die.sides
-            while roll >= max_val:
-                roll = die.roll()
-                die_results.append(roll)
-            results.append(die_results)
-        return results
+    def reroll(self, condition=lambda x: False):
+        rerolled_results = []
+        for idx, (die, result) in enumerate(zip(self.dice_list, self.results)):
+            if result is not None and condition(result):
+                rerolled_results.append(die.roll())
+            else:
+                rerolled_results.append(result)
+        self.results = rerolled_results
+        return self.results
