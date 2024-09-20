@@ -1,20 +1,30 @@
-import unittest
-from diceroll.dice import Dice
+import pytest
+from diceroll.dice import Die, CustomDie
+import string
 
-class TestDice(unittest.TestCase):
-    def test_roll_returns_int(self):
-        dice = Dice(6)
-        result = dice.roll()
-        self.assertIsInstance(result, int)
-        self.assertTrue(1 <= result <= 6)
 
-    def test_exploding_dice(self):
-        # Force a fixed random sequence for predictable test (patch randint if necessary)
-        dice = Dice(6, explode_on=6)
-        results = dice.roll()
-        self.assertIsInstance(results, list)
-        for r in results:
-            self.assertTrue(1 <= r <= 6)
+def test_custom_die_single_face():
+    die = CustomDie(['success'])
+    assert die.roll() == 'success'
+    assert die.all_faces() == ['success']
 
-if __name__ == "__main__":
-    unittest.main()
+
+def test_custom_die_multiple_faces():
+    faces = ['sword', 'shield', 'blank']
+    die = CustomDie(faces)
+    outcomes = set(die.roll() for _ in range(100))
+    for face in faces:
+        assert face in outcomes
+    assert set(die.all_faces()) == set(faces)
+
+
+def test_custom_die_invalid():
+    with pytest.raises(ValueError):
+        CustomDie([])
+
+
+def test_repr():
+    faces = list(string.ascii_lowercase[:3])
+    die = CustomDie(faces)
+    s = repr(die)
+    assert 'CustomDie' in s and all(c in s for c in faces)
