@@ -1,33 +1,22 @@
-from typing import List, Any, Sequence
 import random
 
-class Die:
-    def __init__(self, sides: int):
-        if sides < 1:
-            raise ValueError('A die must have at least 1 side')
-        self.sides = sides
+class Dice:
+    def __init__(self, sides):
+        if isinstance(sides, int):
+            self.sides = list(range(1, sides + 1))
+        elif hasattr(sides, '__iter__'):
+            self.sides = list(sides)
+        else:
+            raise ValueError("sides must be an int or iterable of face values")
 
-    def roll(self) -> int:
-        return random.randint(1, self.sides)
+    def roll(self):
+        return random.choice(self.sides)
 
-    def __repr__(self):
-        return f"Die({self.sides})"
-
-class CustomDie:
-    """
-    A die whose faces can be any objects, not just numbers.
-    Supports weighted or custom face values.
-    """
-    def __init__(self, faces: Sequence[Any]):
-        if not faces or len(faces) < 1:
-            raise ValueError('CustomDie must have at least one face')
-        self.faces: List[Any] = list(faces)
-
-    def roll(self) -> Any:
-        return random.choice(self.faces)
-
-    def all_faces(self) -> List[Any]:
-        return self.faces.copy()
-
-    def __repr__(self):
-        return f"CustomDie(faces={self.faces})"
+class CustomDice(Dice):
+    def __init__(self, min_val, max_val):
+        if min_val > max_val:
+            raise ValueError("Minimum value cannot be greater than maximum value.")
+        self.min_val = min_val
+        self.max_val = max_val
+        # Fixed off-by-one: should include max_val
+        self.sides = list(range(min_val, max_val + 1))
