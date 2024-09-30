@@ -1,22 +1,22 @@
 from .dice import Dice
+from .exceptions import DiceRollException
+import random
 
 class DicePool:
-    def __init__(self, dice_list):
-        if not isinstance(dice_list, list) or not all(isinstance(d, Dice) for d in dice_list):
-            raise ValueError("dice_list must be a list of Dice objects")
-        self.dice_list = dice_list
+    def __init__(self, num_dice, sides, reroll=None):
+        self.num_dice = num_dice
+        self.sides = sides
+        self.reroll = reroll
 
     def roll(self):
-        """
-        Roll all dice in the pool once and return a list of roll results.
-        """
-        return [die.roll() for die in self.dice_list]
-
-    def total(self):
-        """
-        Return the sum of the current roll results.
-        """
-        return sum(die.last_result for die in self.dice_list if hasattr(die, 'last_result'))
-
-    def __repr__(self):
-        return f"<DicePool with {len(self.dice_list)} dice>"
+        results = []
+        for _ in range(self.num_dice):
+            val = random.randint(1, self.sides)
+            if self.reroll is not None:
+                # Fix: Allow rerolling if value is in self.reroll (list of failed results)
+                reroll_count = 0
+                while val in self.reroll and reroll_count < 100:  # prevent infinite loop
+                    val = random.randint(1, self.sides)
+                    reroll_count += 1
+            results.append(val)
+        return results
