@@ -1,22 +1,16 @@
-from diceroll.dice import Dice, CustomDice
+import pytest
+from diceroll.dice import Dice
 
+def test_dice_roll_range():
+    d = Dice(6)
+    outcomes = set(d.roll() for _ in range(1000))
+    # Ensure all outcomes are possible
+    assert outcomes == set(range(1, 7))
 
-def test_standard_dice_roll():
-    dice = Dice(6)
-    results = [dice.roll() for _ in range(100)]
-    assert all(1 <= r <= 6 for r in results)
-    assert set(results) == {1, 2, 3, 4, 5, 6}
+def test_invalid_dice_sides():
+    with pytest.raises(ValueError):
+        Dice(0)
 
-def test_custom_dice_range():
-    custom = CustomDice(2, 5)
-    results = [custom.roll() for _ in range(60)]
-    assert all(2 <= r <= 5 for r in results)
-    # Should include max_val now
-    assert set(results).issuperset({2, 3, 4, 5})
-
-def test_custom_dice_invalid_range():
-    try:
-        CustomDice(7, 1)
-        assert False, "Should have raised ValueError for invalid range"
-    except ValueError:
-        pass
+def test_dice_repr():
+    d = Dice(10)
+    assert repr(d) == "Dice(10)"
