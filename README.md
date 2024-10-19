@@ -6,6 +6,8 @@ A small Python library to simulate complex dice mechanics for tabletop games.
 - Support for standard and custom dice
 - Configurable roll outcomes and modifiers
 - Simple probability analysis tools
+- Exploding dice mechanics
+- Dice pools and advanced pool factories
 
 ## Installation
 
@@ -13,60 +15,48 @@ A small Python library to simulate complex dice mechanics for tabletop games.
 pip install diceroll
 ```
 
-## Usage
+## Basic Usage
 
-### Rolling Dice
 ```python
-from diceroll.dice import Dice
+from diceroll import dice
 
-# Roll a standard 6-sided die
-dice = Dice(6)
-result = dice.roll()
-print(f"Rolled: {result}")
+result = dice.roll('3d6+2')
+print(f"Result: {result}")
 ```
 
-### Custom Dice Pools
-```python
-from diceroll.pool_factory import PoolFactory
+## Pool Factories
 
-# Create a dice pool for 3d6 + 2
-pool = PoolFactory.from_notation('3d6 + 2')
-roll_result = pool.roll()
-print(f"Pool roll result: {roll_result.total}")
+You can build custom pools of dice with `pool_factory`:
+
+```python
+from diceroll.pool_factory import build_pool
+pool = build_pool('4d8 + 2d4 - 1')
+print(pool.roll())
 ```
 
-### Exploding Dice
-```python
-from diceroll.exploding import ExplodingDice
+## Exploding Dice
 
-exp_die = ExplodingDice(6)
-roll = exp_die.roll()
-print(f"Exploding dice roll: {roll.value}")
+Add custom exploding rules using the `exploding` module:
+
+```python
+from diceroll.exploding import ExplodingRule
+rule = ExplodingRule(trigger=6)
+
+from diceroll.dice import Die
+rolls = Die(6, exploding=rule).roll()
+print(rolls)
 ```
 
-### Probability Analysis
+## Probability Tools
+
+Quick analysis for single dice expressions:
+
 ```python
 from diceroll.probability import probability_of
-
-# What's the chance to roll at least 15 on 3d6?
-p = probability_of('3d6', lambda x: x >= 15)
-print(f"Probability: {p:.2%}")
-```
-
-### Advanced Examples
-#### Using PoolFactory for Complex Pools
-
-```python
-from diceroll.pool_factory import PoolFactory
-
-# Pool with exploding dice and a modifier
-pool = PoolFactory.from_notation('2d6! + 1d8 + 5')
-result = pool.roll()
-print(f"Total: {result.total}, Details: {result.detail}")
+p = probability_of('2d6', lambda x: x >= 10)
+print(f"Probability of rolling 10 or more: {p:.2%}")
 ```
 
 ## Contributing
-See [CONTRIBUTING.md](CONTRIBUTING.md) for guidelines.
 
-## License
-MIT
+See [CONTRIBUTING.md](CONTRIBUTING.md) for details.
