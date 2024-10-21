@@ -1,35 +1,40 @@
 import re
-from .dice import Dice
-from .roller import Roller
 from .exceptions import DiceRollError
 
-EXPR_PATTERN = re.compile(r"([0-9]*)d([0-9]+|F)([+-][0-9]+)?")
+class DiceExpr:
+    """
+    Represents a dice expression and provides parsing utilities.
+    For example: '2d6 + 3', 'd20-1', or custom dice expressions.
+    """
 
-def parse_roll_expression(expr: str):
-    """
-    Parses a dice roll expression string such as '2d6+1' or 'd20-2'.
-    Returns (number, sides, modifier) tuple.
-    """
-    match = EXPR_PATTERN.fullmatch(expr.replace(' ', ''))
-    if not match:
-        raise DiceRollError(f"Invalid dice expression: {expr}")
+    DICE_REGEX = re.compile(r"(?P<count>\d*)d(?P<sides>\d+)(?P<mod>[+-]\d+)?")
+    
+    def __init__(self, expr):
+        """
+        Initialize a DiceExpr with the given string expression.
+        Args:
+            expr (str): The dice expression to be parsed, e.g., '2d6+1'.
+        """
+        self.expr = expr
+        self.tokens = self.parse(expr)
 
-    num, sides, modifier = match.groups()
-    num = int(num) if num else 1
-    if sides == 'F':
-        sides = 'F'
-    else:
-        sides = int(sides)
-    mod = int(modifier or 0)
-    return num, sides, mod
+    def parse(self, expr):
+        """
+        Parse the dice expression into structured tokens.
+        Args:
+            expr (str): The dice expression as a string.
+        Returns:
+            dict: A dictionary with count, sides, and modifier as integers.
+        Raises:
+            DiceRollError: If the expression cannot be parsed.
+        """
+        match = self.DICE_REGEX.fullmatch(expr.replace(" ", ""))
+        if not match:
+            raise DiceRollError(f"Could not parse dice expression: '{expr}'")
+        count = int(match.group('count')) if match.group('count') else 1
+        sides = int(match.group('sides'))
+        mod = int(match.group('mod')) if match.group('mod') else 0
+        return {'count': count, 'sides': sides, 'mod': mod}
 
-def eval_roll_expression(expr: str, roller: Roller = None):
-    """
-    Parses and evaluates a roll expression, returning (rolls, total)
-    """
-    num, sides, mod = parse_roll_expression(expr)
-    dice = Dice(sides, num=num)
-    roll_engine = roller or Roller()
-    rolls = roll_engine.roll(dice)
-    total = sum(rolls) + mod
-    return rolls, total
+    def __repr__(self):
+        return f"<DiceExpr expr='{self.expr}'>"
