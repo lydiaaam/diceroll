@@ -1,20 +1,25 @@
-from diceroll.dice import Dice, RollResult
+from typing import List, Optional, Union
+from .dice import Dice
 
-class Pool:
-    def __init__(self, dice_list=None):
-        self.dice_list = dice_list if dice_list is not None else []
+class DicePool:
+    def __init__(self, dice: List[Dice]):
+        self.dice = dice
+        self.results: List[int] = []
 
-    def add_die(self, die: Dice):
-        self.dice_list.append(die)
-        
-    def roll(self):
-        if not self.dice_list:
-            # Return an empty list of results, not None
-            return []
-        return [die.roll() for die in self.dice_list]
+    def roll(self) -> List[int]:
+        self.results = [die.roll() for die in self.dice]
+        return self.results
 
-    def __len__(self):
-        return len(self.dice_list)
+    def add(self, die: Dice) -> None:
+        self.dice.append(die)
 
+    def total(self) -> int:
+        if not self.results:
+            self.roll()
+        return sum(self.results)
+
+    def clear(self) -> None:
+        self.results = []
+    
     def __repr__(self):
-        return f"<Pool: {self.dice_list}>"
+        return f"<DicePool dice={self.dice} results={self.results}>"

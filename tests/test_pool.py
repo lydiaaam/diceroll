@@ -1,19 +1,26 @@
-import pytest
+import unittest
+from diceroll.pool import DicePool
 from diceroll.dice import Dice
-from diceroll.pool import DicePool, DicePoolResult
 
-def test_dicepool_result_methods():
-    result = DicePoolResult([3, 4, 5])
-    assert result.total() == 12
-    assert result.min() == 3
-    assert result.max() == 5
-    assert repr(result) == '<DicePoolResult results=[3, 4, 5]>'
+class TestDicePool(unittest.TestCase):
+    def test_roll_and_total(self):
+        pool = DicePool([Dice(6), Dice(6)])
+        results = pool.roll()
+        self.assertEqual(len(results), 2)
+        total = pool.total()
+        self.assertTrue(total >= 2 and total <= 12)
 
-def test_dicepool_roll():
-    dice = Dice(6)
-    pool = DicePool(dice, 4)
-    result = pool.roll()
-    assert isinstance(result, DicePoolResult)
-    assert len(result.results) == 4
-    for val in result.results:
-        assert 1 <= val <= 6
+    def test_add_dice(self):
+        pool = DicePool([])
+        d = Dice(8)
+        pool.add(d)
+        self.assertEqual(len(pool.dice), 1)
+
+    def test_clear(self):
+        pool = DicePool([Dice(4)])
+        pool.roll()
+        pool.clear()
+        self.assertEqual(pool.results, [])
+
+if __name__ == "__main__":
+    unittest.main()
