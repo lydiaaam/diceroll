@@ -1,26 +1,22 @@
-import unittest
+import pytest
 from diceroll.pool import DicePool
 from diceroll.dice import Dice
 
-class TestDicePool(unittest.TestCase):
-    def test_roll_and_total(self):
-        pool = DicePool([Dice(6), Dice(6)])
-        results = pool.roll()
-        self.assertEqual(len(results), 2)
-        total = pool.total()
-        self.assertTrue(total >= 2 and total <= 12)
+class MockDice:
+    def __init__(self, roll_value):
+        self.roll_value = roll_value
+    def roll(self):
+        return self.roll_value
 
-    def test_add_dice(self):
-        pool = DicePool([])
-        d = Dice(8)
-        pool.add(d)
-        self.assertEqual(len(pool.dice), 1)
+def test_pool_with_positive_modifier():
+    pool = DicePool([MockDice(3), MockDice(4)], modifier=2)
+    assert pool.roll() == 9
 
-    def test_clear(self):
-        pool = DicePool([Dice(4)])
-        pool.roll()
-        pool.clear()
-        self.assertEqual(pool.results, [])
+def test_pool_with_negative_modifier():
+    pool = DicePool([MockDice(5), MockDice(2)], modifier=-3)
+    assert pool.roll() == 4
 
-if __name__ == "__main__":
-    unittest.main()
+def test_set_modifier():
+    pool = DicePool([MockDice(1)], modifier=0)
+    pool.set_modifier(-1)
+    assert pool.roll() == 0

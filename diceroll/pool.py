@@ -1,25 +1,19 @@
-from typing import List, Optional, Union
 from .dice import Dice
 
 class DicePool:
-    def __init__(self, dice: List[Dice]):
-        self.dice = dice
-        self.results: List[int] = []
+    def __init__(self, dice_list=None, modifier=0):
+        self.dice_list = dice_list or []
+        self.modifier = modifier
 
-    def roll(self) -> List[int]:
-        self.results = [die.roll() for die in self.dice]
-        return self.results
+    def roll(self):
+        total = sum(d.roll() for d in self.dice_list)
+        return total + self.modifier
 
-    def add(self, die: Dice) -> None:
-        self.dice.append(die)
+    def add_dice(self, dice):
+        self.dice_list.append(dice)
 
-    def total(self) -> int:
-        if not self.results:
-            self.roll()
-        return sum(self.results)
+    def set_modifier(self, modifier):
+        self.modifier = modifier
 
-    def clear(self) -> None:
-        self.results = []
-    
     def __repr__(self):
-        return f"<DicePool dice={self.dice} results={self.results}>"
+        return f"<DicePool dice_list={self.dice_list} modifier={self.modifier}>"
