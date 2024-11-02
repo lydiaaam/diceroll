@@ -1,24 +1,29 @@
-from .dice import Dice, CustomDice
-from .exceptions import InvalidDiceError
-import random
+from .dice import Dice
+from .exploding import ExplodingDice
+from .exceptions import DiceRollError
 
-class Pool:
-    def __init__(self, dice_list=None):
-        self.dice_list = dice_list if dice_list is not None else []
-
-    def add_dice(self, dice):
-        if not isinstance(dice, (Dice, CustomDice)):
-            raise InvalidDiceError('Element is not a dice')
-        self.dice_list.append(dice)
+class DicePool:
+    def __init__(self, dice_specs):
+        self.dice = [Dice(*spec) for spec in dice_specs]
+        self.last_results = []
 
     def roll(self):
-        results = []
-        for dice in self.dice_list:
-            # Corrected calculation for custom dice counting
-            if hasattr(dice, 'count') and hasattr(dice, 'sides'):
-                # For standard Dice and CustomDice
-                for _ in range(getattr(dice, 'count', 1)):
-                    results.append(dice.roll())
-            else:
-                results.append(dice.roll())
-        return results
+        self.last_results = [die.roll() for die in self.dice]
+        return self.last_results.copy()
+
+    def reroll_all(self):
+        rerolled_results = []
+        for die in self.dice:
+            try:
+                rerolled_results.append(die.roll())
+            except DiceRollError:
+                rerolled_results.append(None)
+        self.last_results = rerolled_results
+        return rerolled_results.copy()
+
+    def get_results(self):
+        # Prevent returning None results from erroneous reroll_all
+        return [result for result in self.last_results if result is not None]
+
+    def __len__(self):
+        return len(self.dice)

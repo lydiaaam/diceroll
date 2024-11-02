@@ -1,26 +1,22 @@
 import pytest
-from diceroll.pool import Pool
-from diceroll.dice import Dice, CustomDice
+from diceroll.pool import DicePool
+from diceroll.dice import Dice
+from diceroll.exceptions import DiceRollError
 
-class DummyCustomDice(CustomDice):
-    def __init__(self, count):
-        self.count = count
-        self.sides = [1, 2, 3]
+def test_reroll_all_handles_exceptions():
+    class BadDice:
+        def roll(self):
+            raise DiceRollError("Invalid die")
 
-    def roll(self):
-        return 1  # deterministic for test
+    pool = DicePool([(6, 1)])
+    # Monkeypatch pool's dice attribute to include BadDice
+    pool.dice.append(BadDice())
 
-def test_pool_respects_custom_dice_count():
-    custom = DummyCustomDice(3)
-    pool = Pool(dice_list=[custom])
-    result = pool.roll()
-    assert len(result) == 3
-    assert result == [1, 1, 1]
-
-def test_pool_rolls_mixed_dice():
-    d6 = Dice(count=2, sides=6)
-    custom = DummyCustomDice(2)
-    pool = Pool(dice_list=[d6, custom])
-    # Result will have 2 Dice and 2 custom dice results
-    result = pool.roll()
-    assert len(result) == 4
+    results = pool.reroll_all()
+    # The last result should be None due to BadDice
+    assert results[-1] is None
+    results_filtered = pool.get_results()
+    # get_results should not contain None
+    assert None not in results_filtered
+    # Only the real dice's result remains
+    assert len(results_filtered) == len(pool.dice) - 1
