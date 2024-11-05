@@ -1,21 +1,47 @@
 from .pool import DicePool
-from .dice import Dice
-from .parser import DiceExpressionParser
+from .dice import StandardDie, CustomDie
+from .modifiers import Modifier
 
-def create_pool(expression: str) -> DicePool:
+class PoolFactory:
     """
-    Factory function to create a DicePool from an expression string.
-    Args:
-        expression (str): The dice expression.
-    Returns:
-        DicePool: A pool of dice based on the expression.
+    Factory for creating DicePool instances from string definitions or parameters.
     """
-    parser = DiceExpressionParser()
-    parsed = parser.parse(expression)
-    pool = DicePool()
-    for die_spec in parsed['dice']:
-        die = Dice(die_spec['sides'], die_spec.get('count', 1))
-        pool.add_die(die)
-    for modifier in parsed.get('modifiers', []):
-        pool.add_modifier(modifier)
-    return pool
+    @staticmethod
+    def from_definition(def_str):
+        """
+        Create a DicePool from a string definition, e.g. '4d6 + 2'.
+        Args:
+            def_str (str): String definition of a dice pool.
+        Returns:
+            DicePool: The created DicePool instance.
+        """
+        # Parsing logic assumed elsewhere; stub
+        pass
+    
+    @staticmethod
+    def custom_pool(num, faces, modifiers=None):
+        """
+        Create a DicePool with custom dice.
+        Args:
+            num (int): Number of dice.
+            faces (list): List of faces for the custom die.
+            modifiers (list): List of Modifier instances to apply.
+        Returns:
+            DicePool: The created pool.
+        """
+        dice = [CustomDie(faces) for _ in range(num)]
+        return DicePool(dice, modifiers or [])
+
+    @staticmethod
+    def standard_pool(num, sides, modifiers=None):
+        """
+        Create a DicePool with standard dice.
+        Args:
+            num (int): Number of dice.
+            sides (int): Number of sides per die.
+            modifiers (list): List of Modifier instances to apply.
+        Returns:
+            DicePool: The created pool.
+        """
+        dice = [StandardDie(sides) for _ in range(num)]
+        return DicePool(dice, modifiers or [])
