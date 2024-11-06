@@ -1,17 +1,19 @@
-import random
+from typing import List
 
-def roll_die(sides):
-    if hasattr(sides, '__getitem__') and not isinstance(sides, str):
-        return random.choice(sides)
-    return random.randint(1, sides)
+def flatten(lst: List) -> List:
+    """Flatten a nested list into a single list."""
+    result = []
+    for item in lst:
+        if isinstance(item, list):
+            result.extend(flatten(item))
+        else:
+            result.append(item)
+    return result
 
-def roll_multiple_dice(sides, count):
-    return [roll_die(sides) for _ in range(count)]
 
-def validate_sides(sides):
-    if hasattr(sides, '__getitem__') and not isinstance(sides, str):
-        if not sides or not all(type(f) in (int, str) for f in sides):
-            raise ValueError('Invalid sides/faces for custom die')
-    else:
-        if not isinstance(sides, int) or sides <= 0:
-            raise ValueError('Die sides must be a positive integer')
+def safe_int(val, default=0):
+    """Safely cast value to int, returning default if invalid."""
+    try:
+        return int(val)
+    except (ValueError, TypeError):
+        return default
