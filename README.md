@@ -5,64 +5,65 @@ A small Python library to simulate complex dice mechanics for tabletop games.
 ## Features
 - Support for standard and custom dice
 - Configurable roll outcomes and modifiers
+- Exploding dice mechanics
+- Dice pool aggregation and factories
 - Simple probability analysis tools
-- Probability and statistics computation
 
 ## Installation
 
-```bash
+```sh
 pip install diceroll
 ```
 
 ## Basic Usage
 
 ```python
-from diceroll import dice
-result = dice.roll("2d6+1")
-print(result)
+from diceroll.dice import Dice
+roll = Dice('2d6+1').roll()
+print(f"Rolled: {roll.result}, Details: {roll.details}")
 ```
 
-## Working with Probability Tools
-
-The `diceroll.probability` module lets you compute odds of particular outcomes:
+## Exploding Dice Example
 
 ```python
-from diceroll.probability import probability_of
-# Probability of rolling 8 or higher on 2d6
-print(probability_of("2d6", lambda result: result >= 8))
+from diceroll.exploding import ExplodingDice
+
+# Exploding on 6 for each d6
+exploding = ExplodingDice('3d6', explode_on=6)
+result = exploding.roll()
+print("Exploding roll result:", result.total)
+print("Roll breakdown:", result.breakdown)
 ```
 
-## Statistical Analysis
-
-Use the statistics module to get mean, variance, and histogram of roll outcomes:
+## Dice Pool Factory Example
 
 ```python
-from diceroll.statistics import analyze_distribution
+from diceroll.pool_factory import DicePoolFactory
 
-summary = analyze_distribution("2d6+3")
-print('Mean:', summary['mean'])
-print('Variance:', summary['variance'])
-print('Histogram:', summary['histogram'])
+# Create a pool where successes are 5+
+pool = DicePoolFactory.from_notation('5x6d6')
+res = pool.roll()
+print(f"Total successes: {res.successes}")
 ```
 
-## Command-Line Interface
+## Probability Analysis Example
 
-The library supplies a CLI tool for quick calculations:
+```python
+from diceroll.probability import probability_of_outcome
 
-```bash
-diceroll roll 3d8
+# Probability that 2d6+2 is at least 10
+prob = probability_of_outcome('2d6+2', lambda r: r >= 10)
+print(f"Prob >= 10: {prob * 100:.2f}%")
 ```
 
-## Advanced Mechanics
+## CLI Usage
 
-- Exploding dice (see `diceroll.exploding`)
-- Dice pools (see `diceroll.pool`)
-- Expressions and custom dice (see `diceroll.expr`)
+Run rolls from the command line:
 
-## Testing
-
-Run all tests with:
-
-```bash
-pytest
+```sh
+diceroll "2d10+3"
 ```
+
+## License
+
+MIT
