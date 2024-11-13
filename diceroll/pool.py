@@ -1,29 +1,22 @@
 from .dice import Dice
-from .exploding import ExplodingDice
 from .exceptions import DiceRollError
 
-class DicePool:
-    def __init__(self, dice_specs):
-        self.dice = [Dice(*spec) for spec in dice_specs]
-        self.last_results = []
+class Pool:
+    def __init__(self, dice_list):
+        self.dice_list = dice_list or []
 
     def roll(self):
-        self.last_results = [die.roll() for die in self.dice]
-        return self.last_results.copy()
-
-    def reroll_all(self):
-        rerolled_results = []
-        for die in self.dice:
+        if not self.dice_list:
+            return []
+        results = []
+        for die in self.dice_list:
             try:
-                rerolled_results.append(die.roll())
-            except DiceRollError:
-                rerolled_results.append(None)
-        self.last_results = rerolled_results
-        return rerolled_results.copy()
+                results.append(die.roll())
+            except Exception as e:
+                raise DiceRollError(f"Error rolling die in pool: {e}")
+        return results
 
-    def get_results(self):
-        # Prevent returning None results from erroneous reroll_all
-        return [result for result in self.last_results if result is not None]
-
-    def __len__(self):
-        return len(self.dice)
+    def add_die(self, die):
+        if die is None:
+            raise ValueError("Cannot add None as a die to the pool.")
+        self.dice_list.append(die)
