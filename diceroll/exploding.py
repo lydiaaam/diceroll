@@ -1,22 +1,23 @@
-from .dice import Dice
-import random
+from diceroll.exceptions import DiceError
 
-class ExplodingDice(Dice):
-    """
-    A dice that explodes (is rolled again and added) when its maximum value appears.
-    For example, in 'd6!', roll a d6 and roll it again if 6 comes up, adding to the total, repeat as long as max is rolled.
-    """
-    def __init__(self, sides, times=1):
-        super().__init__(sides, times)
+def roll_exploding(sides, times=1, explode_on=None):
+    if sides <= 0:
+        raise DiceError('Cannot roll dice with zero or negative sides.')
+    if times < 1:
+        raise DiceError('Must roll at least once.')
+    if explode_on is None:
+        explode_on = sides
+    elif explode_on > sides:
+        raise DiceError('Explosion threshold cannot exceed number of sides.')
+    results = []
+    for _ in range(times):
+        value = _roll_once(sides)
+        results.append(value)
+        while value == explode_on:
+            value = _roll_once(sides)
+            results.append(value)
+    return results
 
-    def roll(self):
-        results = []
-        for _ in range(self.times):
-            subtotal = 0
-            while True:
-                roll = random.randint(1, self.sides)
-                subtotal += roll
-                if roll != self.sides:
-                    break
-            results.append(subtotal)
-        return results
+def _roll_once(sides):
+    import random
+    return random.randint(1, sides)
