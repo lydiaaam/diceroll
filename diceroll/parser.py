@@ -1,22 +1,22 @@
-import re
-from .dice import Dice
+from diceroll.exceptions import DiceRollError
 
-ROLL_PATTERN = re.compile(r"(\d*)d(\d+)([+-]\d+)?")
+class DiceExpressionParser:
+    def __init__(self, expression: str):
+        self.expression = expression.strip()
 
-def parse_roll_expression(expr):
-    """
-    Parses a roll expression like '2d6+3' or '1d20-2' and returns a tuple (num_dice, num_sides, modifier).
-    """
-    expr = expr.replace(" ", "")
-    match = ROLL_PATTERN.fullmatch(expr)
-    if not match:
-        raise ValueError(f"Invalid roll expression: {expr}")
-    num_dice = int(match.group(1) or 1)
-    num_sides = int(match.group(2))
-    modifier_str = match.group(3)
-    modifier = int(modifier_str) if modifier_str else 0
-    return num_dice, num_sides, modifier
+    def parse(self):
+        try:
+            # Dummy parse function for illustration
+            if not self.expression:
+                raise ValueError("Expression is empty")
+            # Simulate parsing logic. Raise error on illegal chars
+            if any(c in self.expression for c in ['!', '@', '#']):
+                raise ValueError(f"Invalid character in expression: {self.expression}")
+            # successful parsing would return tokenized structure
+            return {'expr': self.expression}
+        except ValueError as exc:
+            raise DiceRollError(f"Failed to parse dice expression: {exc}") from exc
 
-def create_dice_from_expr(expr):
-    num_dice, num_sides, modifier = parse_roll_expression(expr)
-    return Dice(num_dice, num_sides, modifier)
+def parse_dice_expression(expression: str):
+    parser = DiceExpressionParser(expression)
+    return parser.parse()
