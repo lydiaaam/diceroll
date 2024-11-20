@@ -1,23 +1,21 @@
-from diceroll.exceptions import DiceError
+from .dice import Dice
 
-def roll_exploding(sides, times=1, explode_on=None):
-    if sides <= 0:
-        raise DiceError('Cannot roll dice with zero or negative sides.')
-    if times < 1:
-        raise DiceError('Must roll at least once.')
-    if explode_on is None:
-        explode_on = sides
-    elif explode_on > sides:
-        raise DiceError('Explosion threshold cannot exceed number of sides.')
-    results = []
-    for _ in range(times):
-        value = _roll_once(sides)
-        results.append(value)
-        while value == explode_on:
-            value = _roll_once(sides)
-            results.append(value)
-    return results
+class ExplodingDice:
+    def __init__(self, dice, threshold=None, max_explosions=100):
+        self.dice = dice if isinstance(dice, Dice) else Dice.parse(dice)
+        self.threshold = threshold if threshold is not None else self.dice.sides
+        self.max_explosions = max_explosions
 
-def _roll_once(sides):
-    import random
-    return random.randint(1, sides)
+    def roll(self):
+        total = 0
+        explosions = 0
+        rolls = []
+        while True:
+            value = self.dice.roll()
+            rolls.append(value)
+            total += value
+            if value >= self.threshold and explosions < self.max_explosions:
+                explosions += 1
+                continue
+            break
+        return total, rolls

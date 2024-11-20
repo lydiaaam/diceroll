@@ -1,27 +1,32 @@
 import pytest
-from diceroll.exploding import roll_exploding
-from diceroll.exceptions import DiceError
+from diceroll.exploding import ExplodingDice
+from diceroll.dice import Dice
 
-def test_basic_exploding_roll(monkeypatch):
-    # force dice to roll max value to trigger explosion
-    calls = [6, 2]
-    monkeypatch.setattr('random.randint', lambda a, b: calls.pop(0))
-    result = roll_exploding(6, times=1, explode_on=6)
-    assert result == [6, 2]
+class FixedDice:
+    def __init__(self, value):
+        self.value = value
+        self.sides = value
+    def roll(self):
+        return self.value
 
-def test_no_explosion(monkeypatch):
-    monkeypatch.setattr('random.randint', lambda a, b: 3)
-    result = roll_exploding(6, times=2)
-    assert result == [3, 3]
 
-def test_zero_sided_die():
-    with pytest.raises(DiceError):
-        roll_exploding(0)
+def test_exploding_dice_stops_when_below_threshold():
+    d = FixedDice(5)
+    exp = ExplodingDice(d, threshold=6)
+    total, rolls = exp.roll()
+    assert total == 5
+    assert rolls == [5]
 
-def test_negative_sided_die():
-    with pytest.raises(DiceError):
-        roll_exploding(-4)
+def test_exploding_dice_explodes_on_threshold():
+    d = FixedDice(6)
+    exp = ExplodingDice(d, threshold=6, max_explosions=3)
+    total, rolls = exp.roll()
+    assert total == 6 * 4
+    assert len(rolls) == 4
 
-def test_explode_on_greater_than_sides():
-    with pytest.raises(DiceError):
-        roll_exploding(6, times=1, explode_on=7)
+def test_exploding_dice_max_explosions():
+    d = FixedDice(6)
+    exp = ExplodingDice(d, threshold=6, max_explosions=2)
+    total, rolls = exp.roll()
+    assert total == 6 * 3
+    assert len(rolls) == 3
