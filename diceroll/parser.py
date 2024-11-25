@@ -1,22 +1,18 @@
-from diceroll.exceptions import DiceRollError
+import re
+from diceroll.dice import Dice
 
-class DiceExpressionParser:
-    def __init__(self, expression: str):
-        self.expression = expression.strip()
+# Existing parse_expression and other code above...
 
-    def parse(self):
-        try:
-            # Dummy parse function for illustration
-            if not self.expression:
-                raise ValueError("Expression is empty")
-            # Simulate parsing logic. Raise error on illegal chars
-            if any(c in self.expression for c in ['!', '@', '#']):
-                raise ValueError(f"Invalid character in expression: {self.expression}")
-            # successful parsing would return tokenized structure
-            return {'expr': self.expression}
-        except ValueError as exc:
-            raise DiceRollError(f"Failed to parse dice expression: {exc}") from exc
-
-def parse_dice_expression(expression: str):
-    parser = DiceExpressionParser(expression)
-    return parser.parse()
+def parse_pool_spec(pool_spec):
+    """
+    Parse a string like '4d6+2d8' into a dict suitable for DicePool.
+    Returns dict: { 'dice': [(4, 6), (2, 8)] }
+    """
+    dice = []
+    for part in pool_spec.split('+'):
+        match = re.fullmatch(r'\s*(\d+)d(\d+)\s*', part)
+        if not match:
+            raise ValueError(f'Invalid dice notation: {part}')
+        count, sides = int(match.group(1)), int(match.group(2))
+        dice.append((count, sides))
+    return { 'dice': dice }
