@@ -1,22 +1,18 @@
-from .dice import Dice
-from .exceptions import DiceRollError
+from .utils import flatten_dice_pools
 
-class Pool:
-    def __init__(self, dice_list):
-        self.dice_list = dice_list or []
+class DicePool:
+    def __init__(self, *dice):
+        self.dice = list(dice)
 
-    def roll(self):
-        if not self.dice_list:
-            return []
-        results = []
-        for die in self.dice_list:
-            try:
-                results.append(die.roll())
-            except Exception as e:
-                raise DiceRollError(f"Error rolling die in pool: {e}")
-        return results
+    def add(self, *more_dice):
+        self.dice.extend(more_dice)
 
-    def add_die(self, die):
-        if die is None:
-            raise ValueError("Cannot add None as a die to the pool.")
-        self.dice_list.append(die)
+    def total(self):
+        return sum(die.roll() for die in self.dice)
+
+    def flatten(self, other_pools):
+        """
+        Returns a new DicePool containing all dice from this pool and provided pools.
+        """
+        all_dice = flatten_dice_pools([self] + list(other_pools))
+        return DicePool(*all_dice)

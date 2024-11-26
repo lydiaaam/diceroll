@@ -1,19 +1,14 @@
-from typing import List
-
-def flatten(lst: List) -> List:
-    """Flatten a nested list into a single list."""
+def flatten_dice_pools(pools):
+    """
+    Flattens a list of dice pools into a single list of dice.
+    """
     result = []
-    for item in lst:
-        if isinstance(item, list):
-            result.extend(flatten(item))
-        else:
-            result.append(item)
+    for pool in pools:
+        result.extend(pool.dice)
     return result
 
-
-def safe_int(val, default=0):
-    """Safely cast value to int, returning default if invalid."""
-    try:
-        return int(val)
-    except (ValueError, TypeError):
-        return default
+def filter_custom_dice(dice_list):
+    """
+    Returns only dice that are custom from the provided dice list.
+    """
+    return [die for die in dice_list if getattr(die, 'custom', False)]
