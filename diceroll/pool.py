@@ -1,18 +1,27 @@
-from .utils import flatten_dice_pools
+from .dice import Dice
+from .modifiers import apply_modifiers  # Assume modifiers handled in a separate module
 
 class DicePool:
-    def __init__(self, *dice):
-        self.dice = list(dice)
+    def __init__(self, dice_list, modifiers=None):
+        self.dice_list = dice_list
+        self.modifiers = modifiers or []
+        self.results = []
 
-    def add(self, *more_dice):
-        self.dice.extend(more_dice)
+    def roll(self):
+        self.results = [die.roll() for die in self.dice_list]
+        return self._apply_modifiers(self.results)
+
+    def _apply_modifiers(self, results):
+        # Now delegates to modifiers module for cleaner code
+        return apply_modifiers(results, self.modifiers)
 
     def total(self):
-        return sum(die.roll() for die in self.dice)
+        if not self.results:
+            self.roll()
+        return sum(self.results)
 
-    def flatten(self, other_pools):
-        """
-        Returns a new DicePool containing all dice from this pool and provided pools.
-        """
-        all_dice = flatten_dice_pools([self] + list(other_pools))
-        return DicePool(*all_dice)
+    def clear(self):
+        self.results.clear()
+
+    def __repr__(self):
+        return f"<DicePool dice_list={self.dice_list} modifiers={self.modifiers}>"
