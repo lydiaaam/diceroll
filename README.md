@@ -3,66 +3,73 @@
 A small Python library to simulate complex dice mechanics for tabletop games.
 
 ## Features
-- Support for standard and custom dice
+- Support for standard (e.g., d6, d20) and custom dice
 - Configurable roll outcomes and modifiers
 - Simple probability analysis tools
 
 ## Installation
 
-```
+```bash
 pip install diceroll
 ```
 
 ## Basic Usage
 
-Import the library and roll standard dice:
-
 ```python
-from diceroll.dice import Dice
+from diceroll import Dice
 
-# Roll a single d20
-d20 = Dice(20)
-result = d20.roll()
-print(result)
-```
-
-You can roll multiple dice with modifiers:
-
-```python
-from diceroll.roller import roll
-
-# Roll 3d6+2
-result = roll('3d6+2')
-print(result)
+# Roll a standard 6-sided die
+d6 = Dice(6)
+print(d6.roll())
 ```
 
 ## Custom Dice
 
-Create a custom die with non-numeric faces:
+You can define dice with custom faces:
 
 ```python
-from diceroll.dice import Dice
+from diceroll import Dice
 
-custom_die = Dice(["Yes", "No", "Maybe"])
+custom_die = Dice(faces=[1, 3, 5, 7, 9])
 print(custom_die.roll())
+```
+
+## Modifiers and Pools
+
+You can roll multiple dice and add modifiers:
+
+```python
+from diceroll.pool import DicePool
+
+pool = DicePool('2d8 + 4')
+result = pool.roll()
+print(result.total)  # Sum of the dice rolls plus 4
+```
+
+## Exploding Dice
+
+Exploding dice re-roll if the max value is hit:
+
+```python
+from diceroll.exploding import ExplodingDice
+
+exp_die = ExplodingDice(6)
+result = exp_die.roll()
+print(result)
 ```
 
 ## Probability Analysis
 
-Analyze the probability of a roll outcome:
+Analyze the chance of rolling a target number:
 
 ```python
 from diceroll.probability import probability_of
 
-# Probability of rolling a 10 or higher on 2d6
-p = probability_of('2d6', lambda x: x >= 10)
-print(f"Chance: {p*100:.1f}%")
+# Probability of rolling 8 or more on 2d6
+prob = probability_of('2d6', target=8, comparison='>=')
+print(f"Probability: {prob:.2%}")
 ```
-
-## Reporting
-
-See the API docs for more advanced usage, report templates, and statistics.
 
 ---
 
-For detailed API documentation and advanced table-top mechanics, see the docstrings and individual module documentation.
+For more details, see the API documentation and full examples in the `examples/` directory.
