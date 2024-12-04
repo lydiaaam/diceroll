@@ -1,43 +1,42 @@
 from .pool import DicePool
-from .dice import Dice, CustomDice
-from .parser import parse_dice_notation
+from .dice import StandardDie, CustomDie
+from .roller import DiceRoller
+from .exceptions import DicePoolError
 
 
-def make_pool(notation, **kwargs):
+def create_standard_pool(num_dice: int, sides: int, *args, **kwargs) -> DicePool:
     """
-    Create a DicePool instance from a dice notation string.
+    Create a DicePool containing only standard dice.
 
     Args:
-        notation (str): Dice notation string (e.g., "4d6", "2d10+1").
-        **kwargs: Additional keyword arguments passed to DicePool.
-
+        num_dice (int): Number of dice.
+        sides (int): Number of sides on each die.
+        *args, **kwargs: Passed directly to DicePool constructor.
     Returns:
-        DicePool: Configured DicePool object.
+        DicePool: Pool of standard dice.
     """
-    dice_objects, modifiers = parse_dice_notation(notation)
-    # modifiers is usually a list, empty if none
-    return DicePool(dice_objects, modifiers=modifiers, **kwargs)
+    dice_list = [StandardDie(sides) for _ in range(num_dice)]
+    return DicePool(dice_list, *args, **kwargs)
 
 
-def custom_pool(dice_specs, modifiers=None, **kwargs):
+def create_custom_pool(dice_specs, *args, **kwargs) -> DicePool:
     """
-    Create a DicePool using custom dice definitions.
+    Create a DicePool from provided die specs.
 
     Args:
-        dice_specs (list): List of dicts containing 'faces', 'count', and optionally 'weights'.
-        modifiers (list, optional): List of modifier callables or objects. Default is None.
-        **kwargs: Additional keyword arguments passed to DicePool.
-
+        dice_specs (list of dict): Each dict must specify 'type', 'sides', or 'faces'.
+        *args, **kwargs: Passed directly to DicePool constructor.
     Returns:
         DicePool: Pool of custom dice.
+    Raises:
+        DicePoolError: If invalid dice specifications are provided.
     """
-    dice_objects = []
+    dice_list = []
     for spec in dice_specs:
-        # Each spec must define number of faces and dice count
-        count = spec.get('count', 1)
-        faces = spec['faces']
-        weights = spec.get('weights')
-        for _ in range(count):
-            # Add an instance of CustomDice for each die requested
-            dice_objects.append(CustomDice(faces, weights=weights))
-    return DicePool(dice_objects, modifiers=modifiers or [], **kwargs)
+        if spec.get('type') == 'standard' and 'sides' in spec:
+            dice_list.append(StandardDie(spec['sides']))
+        elif spec.get('type') == 'custom' and 'faces' in spec:
+            dice_list.append(CustomDie(spec['faces']))
+        else:
+            raise DicePoolError(f"Invalid die specification: {spec}")
+    return DicePool(dice_list, *args, **kwargs)
