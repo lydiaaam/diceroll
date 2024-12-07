@@ -1,25 +1,42 @@
+import argparse
 import sys
-from diceroll import expr
-from diceroll.roller import roll_expression
+from .roller import roll_dice
+from .parser import parse_expression
+from .report import generate_report
 
 def main():
-    import argparse
     parser = argparse.ArgumentParser(
-        description="Roll dice expressions from the command line."
+        prog="diceroll",
+        description=(
+            "A small Python library to simulate complex dice mechanics. "
+            "Supports standard and custom dice, modifiers, and simple probability analysis."
+        ),
+        formatter_class=argparse.RawTextHelpFormatter
     )
-    parser.add_argument('expression', type=str, help='Dice roll expression, e.g. 3d6+2')
+    parser.add_argument(
+        "expr",
+        metavar="EXPR",
+        type=str,
+        help=(
+            "Dice expression to roll.\n"
+            "Examples:\n"
+            "  diceroll '2d6+3'\n"
+            "  diceroll '4dF'\n"
+            "  diceroll '3d8!+2'\n"
+        ),
+    )
+    parser.add_argument(
+        "-r", "--report", action="store_true", help="Generate probability report for the expression.")
+    parser.add_argument(
+        "-n", type=int, default=1, help="Number of times to roll. Default: 1.")
     args = parser.parse_args()
 
-    try:
-        # Parse and roll the expression
-        expr_obj = expr.parse_expression(args.expression)
-        result = roll_expression(expr_obj)
-        print(f"Rolling '{args.expression}': {result.value}")
-        if hasattr(result, 'details'):
-            print(f"Details: {result.details}")
-    except Exception as e:
-        print(f"Error: {e}", file=sys.stderr)
-        sys.exit(1)
+    expr = parse_expression(args.expr)
+    if args.report:
+        print(generate_report(expr))
+    else:
+        results = [roll_dice(expr) for _ in range(args.n)]
+        print("Results:", results if args.n > 1 else results[0])
 
-if __name__ == '__main__':
+if __name__ == "__main__":
     main()

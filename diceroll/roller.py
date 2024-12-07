@@ -1,13 +1,17 @@
-import random
+from .parser import parse_expression
+from .dice import roll_standard_dice, roll_custom_dice
 
-def roll_die(sides):
-    """Roll a standard n-sided die."""
-    if sides < 1:
-        raise ValueError("A die must have at least one side.")
-    return random.randint(1, sides)
 
-def roll_custom_die(faces):
-    """Roll a die with arbitrary faces (e.g. custom labels or values)."""
-    if not faces:
-        raise ValueError("Custom die must have at least one face.")
-    return random.choice(faces)
+def roll_dice(expr):
+    """
+    Roll dice according to the parsed or raw dice expression.
+    Accepts a string expression or a parsed expression object.
+    Returns the roll result as an integer or custom type.
+    """
+    if isinstance(expr, str):
+        expr = parse_expression(expr)
+    # This is a placeholder. The actual dispatch is more complex in impl.
+    if hasattr(expr, 'is_custom') and expr.is_custom:
+        return roll_custom_dice(expr)
+    else:
+        return roll_standard_dice(expr)
