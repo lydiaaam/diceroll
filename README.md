@@ -3,9 +3,9 @@
 A small Python library to simulate complex dice mechanics for tabletop games.
 
 ## Features
-- Support for standard (e.g., d6, d20) and custom dice
-- Configurable roll outcomes and modifiers
-- Simple probability analysis tools
+* Support for standard and custom dice
+* Configurable roll outcomes and modifiers
+* Simple probability analysis tools
 
 ## Installation
 
@@ -15,61 +15,61 @@ pip install diceroll
 
 ## Basic Usage
 
-```python
-from diceroll import Dice
-
-# Roll a standard 6-sided die
-d6 = Dice(6)
-print(d6.roll())
-```
-
-## Custom Dice
-
-You can define dice with custom faces:
+Roll a standard die:
 
 ```python
-from diceroll import Dice
+from diceroll.dice import Die
 
-custom_die = Dice(faces=[1, 3, 5, 7, 9])
-print(custom_die.roll())
+d6 = Die(6)
+result = d6.roll()
+print(f"Rolled a d6: {result}")
 ```
 
-## Modifiers and Pools
+## Rolling Dice Pools
 
-You can roll multiple dice and add modifiers:
+You can roll multiple dice as a pool:
 
 ```python
 from diceroll.pool import DicePool
-
-pool = DicePool('2d8 + 4')
-result = pool.roll()
-print(result.total)  # Sum of the dice rolls plus 4
+pool = DicePool([6, 6, 8])  # Two d6s and one d8
+results = pool.roll()
+print(f"Pool results: {results}")
 ```
 
-## Exploding Dice
+## Creating Custom Dice
 
-Exploding dice re-roll if the max value is hit:
+Dice sides can be customized:
 
 ```python
-from diceroll.exploding import ExplodingDice
+from diceroll.dice import Die
+custom_die = Die(sides=["fail", "success", "success", "fail"])
+print(custom_die.roll())  # Output will be 'success' or 'fail'
+```
 
-exp_die = ExplodingDice(6)
-result = exp_die.roll()
+## Using Probability Analysis
+
+```python
+from diceroll.probability import ProbabilityAnalyzer
+analyzer = ProbabilityAnalyzer(Die(6))
+prob = analyzer.chance_of(6)  # Probability of rolling a 6 on a d6
+print(f"Chance of rolling a 6: {prob}")
+```
+
+## Roll Modifiers
+
+You can add modifiers to rolls:
+
+```python
+from diceroll.roller import Roller
+roller = Roller()
+result = roller.roll('2d6+3')
 print(result)
 ```
 
-## Probability Analysis
+## Reporting
 
-Analyze the chance of rolling a target number:
-
-```python
-from diceroll.probability import probability_of
-
-# Probability of rolling 8 or more on 2d6
-prob = probability_of('2d6', target=8, comparison='>=')
-print(f"Probability: {prob:.2%}")
-```
+Generate probability and roll reports using templates. See `diceroll/report.py` for details.
 
 ---
 
-For more details, see the API documentation and full examples in the `examples/` directory.
+See the [API documentation](docs/API.md) for more details and advanced usage.
